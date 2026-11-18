@@ -1,20 +1,27 @@
-# hlab overlay: llama.cpp master snapshot 2cbca38 (2026-11-03)
-# WHY: quarterly pkg b10975 lacks arch support for nemotron-3.5-bolt (74b),
-# deepseek-v4.1 and --models-memory-margin. This port bundles ggml from the
-# same master tree (LLAMA_USE_SYSTEM_GGML off) WITH GGML_VULKAN=ON (the
-# bundled ggml defaults Vulkan OFF — without this flag the binary has no
-# GPU backend at all). FreeBSD Vulkan build needs the F_DUPFD shim (files/).
-# Delete this overlay port when the official port bumps past the needed
-# arch fixes; pkg upgrade will then prefer the official one (any future
-# version > 10975.* wins).
+# hlab overlay: llama.cpp master snapshot b12504 / a300a9c3 (2026-11-18)
+# WHY: pinned to post-v1.0.0 master (v1.0.0 = b12359, 2026-11-13; official
+# port is at b12181) for the gemma4/mtmd fixes that landed after it (tool
+# call during thought #32232, video aspect/rotation #32267) and the 1.0.0
+# API/features themselves. llama.cpp has no stable branches: release tags
+# are frozen master commits, so master snapshots are the honest pin.
+# Bundles ggml from the same tree (LLAMA_USE_SYSTEM_GGML off) WITH
+# GGML_VULKAN=ON (bundled ggml defaults Vulkan OFF — without the flag the
+# binary has no GPU backend). No FreeBSD shim needed anymore: upstream
+# sets _XOPEN_SOURCE=700 for FreeBSD (ggml/src/CMakeLists.txt, #31701).
+# The ggml-cpu CMakeLists patch mirrors misc/ggml's FREEBSD_ALLOW_ADVANCED_
+# CPU_FEATURES handling. The native Vulkan llama-server is the FALLBACK
+# lane (runbook 25; production = llama_server_cuda via linuxulator).
+# Delete this overlay port when the official port bumps past b12504;
+# pkg upgrade will then prefer the official one (any version > 12504.*
+# wins).
 
 PORTNAME=	llama-cpp
-PORTVERSION=	10975.20261103.3
+PORTVERSION=	12504.20261118.1
 CATEGORIES=	misc # machine-learning
 MASTER_SITES=	https://huggingface.co/buckets/ggml-org/llama-ui/resolve/${UI_ASSETS_TAG}/:ui_assets
 DISTFILES=	dist.tar.gz:ui_assets \
 		dist.tar.gz.sha256:ui_assets
-DIST_SUBDIR=	llama-cpp-10975.20261103
+DIST_SUBDIR=	llama-cpp-12504.20261118
 EXTRACT_ONLY=	${DISTNAME}${EXTRACT_SUFX}
 
 # hlab local override (upstream MAINTAINER yuri@FreeBSD.org)
@@ -42,11 +49,13 @@ USE_LDCONFIG=	yes
 USE_GITHUB=	yes
 GH_ACCOUNT=	ggml-org
 GH_PROJECT=	llama.cpp
-GH_TAGNAME=	2cbca389f515df455412dafa07e2b1359cc72a6d
+GH_TAGNAME=	a300a9c33462f23d9d61e951650d249486f2b0f6 # b12504
 
 SHEBANG_GLOB=	*.py
 
-UI_ASSETS_TAG=	b10970
+# UI assets are not published for every nightly tag; b12485 is the newest
+# tag that has them (verified 2026-11-18, b12504 => 404)
+UI_ASSETS_TAG=	b12485
 
 CMAKE_ON=	GGML_VULKAN=ON \
 		BUILD_SHARED_LIBS \
@@ -73,7 +82,7 @@ BINARY_ALIAS=	git=false \
 post-patch:
 	# set version in the code
 	@${REINPLACE_CMD} \
-		-e "s|set(BUILD_NUMBER 0)|set(BUILD_NUMBER 10975)|" \
+		-e "s|set(BUILD_NUMBER 0)|set(BUILD_NUMBER 12504)|" \
 		${WRKSRC}/cmake/build-info.cmake
 	# update UI assets URL to point to fetched files
 	@${REINPLACE_CMD} \
