@@ -1,4 +1,4 @@
-# hlab overlay: llama.cpp master snapshot b12504 / a300a9c3 (2026-11-18)
+# hlab overlay: llama.cpp master snapshot b12557 / b94959a6 (2026-11-19)
 # WHY: pinned to post-v1.0.0 master (v1.0.0 = b12359, 2026-11-13; official
 # port is at b12181) for the gemma4/mtmd fixes that landed after it (tool
 # call during thought #32232, video aspect/rotation #32267) and the 1.0.0
@@ -16,12 +16,12 @@
 # wins).
 
 PORTNAME=	llama-cpp
-PORTVERSION=	12504.20261118.1
+PORTVERSION=	12557.20261120.1
 CATEGORIES=	misc # machine-learning
 MASTER_SITES=	https://huggingface.co/buckets/ggml-org/llama-ui/resolve/${UI_ASSETS_TAG}/:ui_assets
 DISTFILES=	dist.tar.gz:ui_assets \
 		dist.tar.gz.sha256:ui_assets
-DIST_SUBDIR=	llama-cpp-12504.20261118
+DIST_SUBDIR=	llama-cpp-12557.20261120
 EXTRACT_ONLY=	${DISTNAME}${EXTRACT_SUFX}
 
 # hlab local override (upstream MAINTAINER yuri@FreeBSD.org)
@@ -49,13 +49,13 @@ USE_LDCONFIG=	yes
 USE_GITHUB=	yes
 GH_ACCOUNT=	ggml-org
 GH_PROJECT=	llama.cpp
-GH_TAGNAME=	a300a9c33462f23d9d61e951650d249486f2b0f6 # b12504
+GH_TAGNAME=	b94959a64d011915d77a5381c7d4846dcda99530 # b12557
 
 SHEBANG_GLOB=	*.py
 
-# UI assets are not published for every nightly tag; b12485 is the newest
-# tag that has them (verified 2026-11-18, b12504 => 404)
-UI_ASSETS_TAG=	b12485
+# UI assets are not published for every nightly tag; b12555 is the newest
+# tag that has them (verified 2026-11-20, b12557 => 404)
+UI_ASSETS_TAG=	b12555
 
 CMAKE_ON=	GGML_VULKAN=ON \
 		BUILD_SHARED_LIBS \
@@ -82,7 +82,7 @@ BINARY_ALIAS=	git=false \
 post-patch:
 	# set version in the code
 	@${REINPLACE_CMD} \
-		-e "s|set(BUILD_NUMBER 0)|set(BUILD_NUMBER 12504)|" \
+		-e "s|set(BUILD_NUMBER 0)|set(BUILD_NUMBER 12557)|" \
 		${WRKSRC}/cmake/build-info.cmake
 	# update UI assets URL to point to fetched files
 	@${REINPLACE_CMD} \
