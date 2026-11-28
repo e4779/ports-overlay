@@ -1,6 +1,7 @@
 #!/bin/sh
 # photofield — read-only photo gallery (EXIF-timeline), single Go binary.
-# Data dir (configuration.yaml + cache): /srv/homelab/state/photofield.
+# Data dir (configuration.yaml + cache): /var/db/photofield (dataset
+# zroot/var/db/photofield since 2026-11-29).
 # 2026-11-09: native build (master d7374a9, CGO=0) replacing debian docker
 #   era; port 8085; NO auth (upstream has none) — LAN read-only exposure.
 # Proposal: docs/freebsd/proposals/2026-11-09-photofield.md
@@ -22,7 +23,7 @@ load_rc_config "$name"
 
 : ${photofield_enable:=NO}
 : ${photofield_user:=_p2p}
-: ${photofield_data_dir:="/srv/homelab/state/photofield"}
+: ${photofield_data_dir:="/var/db/photofield"}
 : ${photofield_address:=":8085"}
 : ${photofield_args:=}
 
