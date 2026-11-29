@@ -27,7 +27,7 @@ GO_BUILDFLAGS+=	-tags embedui
 CGO_ENABLED=	0
 
 DISTFILES+=	photofield-ui-deps-${DISTVERSION}.tar.gz:ui
-MASTER_SITES+=	file:///srv/homelab/ports-overlay/www/photofield/:ui
+MASTER_SITES+=	file://${.CURDIR}/:ui
 
 # ffmpeg/ffprobe нужны в рантайме (превью видео), но RUN_DEPENDS не
 # объявляем: приезжает из официального бинарного репо (runbook 10).
