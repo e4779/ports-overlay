@@ -1,41 +1,41 @@
 #!/bin/sh
 #
-# PROVIDE: %%PORTNAME%%
-# REQUIRE: sshd poolmount
+# PROVIDE: navidrome
+# REQUIRE: sshd
 # KEYWORD: shutdown
 #
-# Add the following lines to /etc/rc.conf to enable %%PORTNAME%%:
-# %%PORTNAME%%_enable="YES"
+# Add the following lines to /etc/rc.conf to enable navidrome:
+# navidrome_enable="YES"
 #
-# %%PORTNAME%%_enable (bool):		Set to YES to enable %%PORTNAME%%
+# navidrome_enable (bool):		Set to YES to enable navidrome
 #					Default: NO
-# %%PORTNAME%%_config (str):		%%PORTNAME%% configuration file
-#					Default: %%ETCDIR%%/config.toml
-# %%PORTNAME%%_datafolder (str):	%%PORTNAME%% Folder to store application data
-#					Default: %%NAVIDROMEUSER%%
-# %%PORTNAME%%_user (str):		%%PORTNAME%% daemon user
-#					Default: %%NAVIDROMEUSER%%
-# %%PORTNAME%%_group (str):		%%PORTNAME%% daemon group
-#					Default: %%NAVIDROMEUSER%%
+# navidrome_config (str):		navidrome configuration file
+#					Default: /usr/local/etc/navidrome/config.toml
+# navidrome_datafolder (str):	navidrome Folder to store application data
+#					Default: www
+# navidrome_user (str):		navidrome daemon user
+#					Default: www
+# navidrome_group (str):		navidrome daemon group
+#					Default: www
 
 . /etc/rc.subr
 
-name="%%PORTNAME%%"
-rcvar="%%PORTNAME%%_enable"
+name="navidrome"
+rcvar="navidrome_enable"
 load_rc_config $name
 
-: ${%%PORTNAME%%_user:="%%NAVIDROMEUSER%%"}
-: ${%%PORTNAME%%_group:="%%NAVIDROMEGROUP%%"}
-: ${%%PORTNAME%%_enable:="NO"}
-: ${%%PORTNAME%%_config:="%%ETCDIR%%/config.toml"}
-: ${%%PORTNAME%%_flags=""}
-: ${%%PORTNAME%%_facility:="daemon"}
-: ${%%PORTNAME%%_priority:="debug"}
-: ${%%PORTNAME%%_datafolder:="/var/db/${name}"}
+: ${navidrome_user:="www"}
+: ${navidrome_group:="www"}
+: ${navidrome_enable:="NO"}
+: ${navidrome_config:="/usr/local/etc/navidrome/config.toml"}
+: ${navidrome_flags=""}
+: ${navidrome_facility:="daemon"}
+: ${navidrome_priority:="debug"}
+: ${navidrome_datafolder:="/var/db/${name}"}
 
-required_dirs=${%%PORTNAME%%_datafolder}
-required_files=${%%PORTNAME%%_config}
-procname="%%PREFIX%%/bin/${name}"
+required_dirs=${navidrome_datafolder}
+required_files=${navidrome_config}
+procname="/usr/local/bin/${name}"
 pidfile="/var/run/${name}.pid"
 start_precmd="${name}_precmd"
 command=/usr/sbin/daemon
@@ -44,14 +44,14 @@ command=/usr/sbin/daemon
 # a second time inside svcj-<name>, skipping precmd, and reads rc_flags
 # only from the reserved ${name}_flags rc.conf variable, so flags placed
 # there break (or never reach) the jailed start.
-command_args="-S -l ${%%PORTNAME%%_facility} -s ${%%PORTNAME%%_priority} \
+command_args="-S -l ${navidrome_facility} -s ${navidrome_priority} \
 	    -T ${name} -t ${name} -o /var/log/${name}.log -p ${pidfile} ${procname} \
-	    --configfile ${%%PORTNAME%%_config} \
-	    --datafolder ${%%PORTNAME%%_datafolder} ${%%PORTNAME%%_flags}"
+	    --configfile ${navidrome_config} \
+	    --datafolder ${navidrome_datafolder} ${navidrome_flags}"
 
-%%PORTNAME%%_precmd()
+navidrome_precmd()
 {
-	install -o ${%%PORTNAME%%_user} /dev/null ${pidfile}
+	install -o ${navidrome_user} /dev/null ${pidfile}
 }
 
 run_rc_command "$1"
