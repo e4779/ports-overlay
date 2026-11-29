@@ -1,13 +1,9 @@
 #!/bin/sh
-# stash — организатор adult-коллекции (нативно; экс-контейнер stash-vaapi).
-# Транскод: stash-ffmpeg (VDENC-врапер) + /dev/dri (группа video).
-# Данные: stash_home (config.yml, БД, blobs, generated); медиатека —
-# /mnt/pool/* (autofs NFS-мост bcachefsbox).
-# История: rev3 (pgrep-гард 'stash --nobrowse[r]'); 2026-10-24: унификация —
-#   daemon -u (_p2p, группа video), svcj-ready (runbook homelab 10).
+
+# shellcheck disable=SC1091,SC2034,SC2154  # rc.subr contract: vars consumed/sourced from rc.conf at load time
 
 # PROVIDE: stash
-# REQUIRE: poolmount sshd
+# REQUIRE: sshd linux
 # KEYWORD: shutdown
 
 . /etc/rc.subr
@@ -21,15 +17,15 @@ stop_cmd="stash_stop"
 
 load_rc_config "$name"
 
-: ${stash_enable:=NO}
-: ${stash_user:=_p2p}
-: ${stash_home:=/var/db/stash}
-: ${stash_port:=9999}
-
+: "${stash_enable:=NO}"
+: "${stash_user:=_p2p}"
+: "${stash_home:=/var/db/stash}"
+: "${stash_port:=9999}"
 pidfile="/var/run/${name}.pid"
 
 stash_start()
 {
+    jail -r svcj-stash 2>/dev/null
     install -d "$stash_home"
     if [ -f "$pidfile" ] && kill -0 "$(cat "$pidfile")" 2>/dev/null; then
         echo "${name}: already running (pid $(cat "$pidfile"))"
@@ -41,8 +37,10 @@ stash_start()
     fi
     echo "Starting ${name} as ${stash_user}"
     /usr/sbin/daemon -r -P "$pidfile" -o /var/log/stash.log -u "$stash_user" \
-        /usr/bin/env HOME="$stash_home" %%PREFIX%%/bin/stash \
-        --nobrowser --port "$stash_port" --config "$stash_home/config.yml" \
+        /usr/bin/env HOME="$stash_home" STASH_STASH="$stash_home" \
+            HTTPS_PROXY="socks5h://127.0.0.1:11080" \
+            NO_PROXY="localhost,127.0.0.1,192.168.0.0/16,10.0.0.0/8,172.16.0.0/12" \
+        /usr/local/bin/stash --nobrowser --config "$stash_home/config.yml" \
         </dev/null >/dev/null 2>&1
 }
 
