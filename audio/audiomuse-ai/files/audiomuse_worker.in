@@ -16,7 +16,7 @@ load_rc_config ${name}
 
 : ${audiomuse_worker_enable:=NO}
 : ${audiomuse_worker_svcj:=YES}
-: ${audiomuse_worker_env:=%%PREFIX%%/etc/audiomuse.env}
+: ${audiomuse_worker_envfile:=%%PREFIX%%/etc/audiomuse.env}
 : ${audiomuse_worker_home:=%%PREFIX%%/share/audiomuse-ai}
 : ${audiomuse_worker_user:=_audiomuse}
 : ${audiomuse_worker_group:=_audiomuse}
