@@ -1,0 +1,55 @@
+#!/bin/sh
+
+# shellcheck disable=SC1091,SC2034,SC2154  # rc.subr contract: vars consumed/sourced from rc.conf at load time
+# amuled — ed2k-клиент (нативно; экс-контейнер ngosang/amule).
+# Конфиг/Temp = /var/db/amule; Incoming = /data/seeds/mule (пул, корень /data).
+# EC-порт 4712. История: 2026-10-22 daemon-строка; 2026-10-23 de-root (amule,
+#   uid 1000 = владелец NFS-библиотеки, template services/amule/amuled.in);
+#   2026-10-24 юзер переименован в _p2p (uid сохранён), doas-хак -> daemon -u,
+#   супервизорный -P pidfile (стоп без double-spawn race), svcj-ready.
+
+# PROVIDE: amuled
+# REQUIRE: sshd
+# KEYWORD: shutdown
+
+. /etc/rc.subr
+
+name="amuled"
+rcvar="amuled_enable"
+desc="aMule ed2k daemon (user _p2p)"
+
+start_cmd="amuled_start"
+stop_cmd="amuled_stop"
+
+load_rc_config "$name"
+
+: "${amuled_enable:=NO}"
+: "${amuled_user:=_p2p}"
+: "${amuled_conf:=/var/db/amule}"
+
+pidfile="/var/run/${name}.pid"
+
+amuled_start()
+{
+    jail -r svcj-amuled 2>/dev/null
+    if [ -f "$pidfile" ] && kill -0 "$(cat "$pidfile")" 2>/dev/null; then
+        echo "${name}: already running (pid $(cat "$pidfile"))"
+        return 0
+    fi
+    if pgrep -f 'amule[d] --config-dir' >/dev/null; then
+        echo "${name}: already running (pgrep match)"
+        return 0
+    fi
+    echo "Starting ${name} as ${amuled_user}"
+    /usr/sbin/daemon -r -P "$pidfile" -o /var/log/amuled.log -u "$amuled_user" /usr/bin/env HOME="$amuled_conf" /usr/local/bin/amuled --config-dir="$amuled_conf" </dev/null >/dev/null 2>&1
+}
+
+amuled_stop()
+{
+    if [ -f "$pidfile" ]; then
+        kill "$(cat "$pidfile")" 2>/dev/null
+        rm -f "$pidfile"
+    fi
+}
+
+run_rc_command "$1"
