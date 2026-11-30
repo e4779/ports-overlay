@@ -13,7 +13,7 @@
 #					Default: /usr/local/etc/navidrome/config.toml
 # navidrome_datafolder (str):	navidrome Folder to store application data
 #					Default: www
-# navidrome_user (str):		navidrome daemon user
+# navidrome_run_user (str):		navidrome daemon user
 #					Default: www
 # navidrome_group (str):		navidrome daemon group
 #					Default: www
@@ -24,7 +24,13 @@ name="navidrome"
 rcvar="navidrome_enable"
 load_rc_config $name
 
-: ${navidrome_user:="www"}
+# The user is NOT rc.subr's reserved `user` namevar on purpose: under a
+# service jail (<name>_svcj=YES) the default stop signals the process from
+# the HOST as that user, and a user other than root cannot signal a
+# process inside the jail: "kill: <pid>: Operation not permitted", the
+# service never stops (seen 2026-11-30, every stop since the svcj move).
+# daemon(8) drops the privileges instead (pattern: amuled_p2p).
+: ${navidrome_run_user:="www"}
 : ${navidrome_group:="www"}
 : ${navidrome_enable:="NO"}
 : ${navidrome_config:="/usr/local/etc/navidrome/config.toml"}
@@ -45,13 +51,14 @@ command=/usr/sbin/daemon
 # only from the reserved ${name}_flags rc.conf variable, so flags placed
 # there break (or never reach) the jailed start.
 command_args="-S -l ${navidrome_facility} -s ${navidrome_priority} \
-	    -T ${name} -t ${name} -o /var/log/${name}.log -p ${pidfile} ${procname} \
+		    -T ${name} -t ${name} -o /var/log/${name}.log -p ${pidfile} \
+	    -u ${navidrome_run_user} /usr/bin/env HOME=/ ${procname} \
 	    --configfile ${navidrome_config} \
 	    --datafolder ${navidrome_datafolder} ${navidrome_flags}"
 
 navidrome_precmd()
 {
-	install -o ${navidrome_user} /dev/null ${pidfile}
+	install -o ${navidrome_run_user} /dev/null ${pidfile}
 }
 
 run_rc_command "$1"
