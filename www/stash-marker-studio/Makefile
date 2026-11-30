@@ -1,5 +1,6 @@
 PORTNAME=	stash-marker-studio
 DISTVERSION=	2.11.1
+PORTREVISION=	1
 CATEGORIES=	www
 
 MAINTAINER=	e4779@4779.ru
@@ -37,6 +38,10 @@ MASTER_SITES+=	file://${.CURDIR}/:npm
 WWWDIR=		${PREFIX}/www/${PORTNAME}
 PLIST_SUB+=	WWWDIR="${WWWDIR}"
 
+# files/patch-*-VideoPlayer.tsx: играть файл напрямую (Stash отдаёт его с поддержкой
+# Range), а на HLS переходить только если браузер файл не декодирует. У апстрима всегда
+# HLS с живым перекодированием: ролик долго грузится и перематывается, а шкала с
+# тегами и полоса внутри видео живут по разным длительностям (hlab, 2026-11-30).
 USE_RC_SUBR=	${PORTNAME}
 SUB_FILES=	pkg-message
 
