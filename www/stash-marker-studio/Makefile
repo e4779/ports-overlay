@@ -35,9 +35,7 @@ MASTER_SITES+=	file://${.CURDIR}/:npm
 # у www/photofield: USERS/GROUPS здесь нельзя — фреймворк ищет группу в
 # GIDs официального дерева (testport падает на «Creating groups»).
 WWWDIR=		${PREFIX}/www/${PORTNAME}
-WWWOWN=		_markerstudio
-WWWGRP=		_markerstudio
-PLIST_SUB+=	WWWDIR="${WWWDIR}" WWWOWN="${WWWOWN}" WWWGRP="${WWWGRP}"
+PLIST_SUB+=	WWWDIR="${WWWDIR}"
 
 USE_RC_SUBR=	${PORTNAME}
 SUB_FILES=	pkg-message
@@ -48,22 +46,17 @@ do-build:
 	cd ${WRKSRC} && ${SETENV} ${MAKE_ENV} NEXT_TELEMETRY_DISABLED=1 node_modules/.bin/next build
 	cd ${WRKSRC} && ${CP} -R .next/static .next/standalone/.next/static
 
-# Дерево приложения при установке принадлежит пользователю сервиса — это задают
-# @owner/@group в plist: staging идёт от nobody в чистом джейле, где такого
-# пользователя нет. Конфигурация — в etc (образец ставится как @sample), в дереве
-# на неё симлинк: приложение читает и пишет app-config.json в своём рабочем
-# каталоге, а server.js делает chdir в каталог, где лежит сам.
+# Код приложения остаётся у root: сервис читает его, а пишет только свой конфигурационный
+# файл — он в etc (образец ставится как @sample от имени сервиса), в дереве на него
+# симлинк: приложение читает и пишет app-config.json в своём рабочем каталоге,
+# а server.js делает chdir в каталог, где лежит сам.
 do-install:
 	(cd ${WRKSRC}/.next/standalone && ${COPYTREE_SHARE} . ${STAGEDIR}${WWWDIR})
 	${INSTALL} -d ${STAGEDIR}${PREFIX}/etc/${PORTNAME}
 	${INSTALL_DATA} -m 600 ${WRKSRC}/app-config.sample.json \
 		${STAGEDIR}${PREFIX}/etc/${PORTNAME}/app-config.json.sample
 	${LN} -sf ${PREFIX}/etc/${PORTNAME}/app-config.json ${STAGEDIR}${WWWDIR}/app-config.json
-	@${ECHO_CMD} "@owner ${WWWOWN}" >> ${TMPPLIST}
-	@${ECHO_CMD} "@group ${WWWGRP}" >> ${TMPPLIST}
 	${FIND} ${STAGEDIR}${WWWDIR} -type f -o -type l | ${SED} "s,^${STAGEDIR},," >> ${TMPPLIST}
 	${FIND} ${STAGEDIR}${WWWDIR} -type d | ${SED} "s,^${STAGEDIR},@dir ," | ${SORT} -r >> ${TMPPLIST}
-	@${ECHO_CMD} "@owner root" >> ${TMPPLIST}
-	@${ECHO_CMD} "@group wheel" >> ${TMPPLIST}
 
 .include <bsd.port.mk>
