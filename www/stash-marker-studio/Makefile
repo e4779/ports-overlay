@@ -1,0 +1,69 @@
+PORTNAME=	stash-marker-studio
+DISTVERSION=	2.11.1
+CATEGORIES=	www
+
+MAINTAINER=	e4779@4779.ru
+COMMENT=	Keyboard reviewer for Stash scene markers (Next.js web app)
+WWW=		https://github.com/dnke8088/stash-marker-studio-plus
+
+LICENSE=	AGPLv3
+LICENSE_FILE=	${WRKSRC}/LICENSE
+
+# node: сборка Next.js в джейле, как в www/photofield. node_modules приезжает
+# дистфайлом :npm — npm-регистрия из джейла недоступна. В дистфайле лежит и
+# @next/swc-wasm-nodejs: под FreeBSD у Next нет нативного SWC, а когда пакета
+# нет в node_modules, Next тянет его из регистрии во время сборки.
+# Дистфайл не в git (.gitignore: *.tar.gz), как у photofield. Рецепт — на хосте:
+#   git clone --depth 1 -b v${DISTVERSION} https://github.com/dnke8088/stash-marker-studio-plus /tmp/sms-src
+#   cd /tmp/sms-src && npm ci --registry=https://npm-mirror.gitverse.ru --no-audit --no-fund
+#   npm install --no-save --registry=https://npm-mirror.gitverse.ru \
+#       @next/swc-wasm-nodejs@$(node -p "require('./node_modules/next/package.json').version")
+#   tar czf stash-marker-studio-npm-deps-${DISTVERSION}.tar.gz -C /tmp/sms-src node_modules
+# и положить в каталог порта, затем `make makesum`.
+BUILD_DEPENDS=	node:www/node
+RUN_DEPENDS=	node:www/node
+
+USE_GITHUB=	yes
+GH_ACCOUNT=	dnke8088
+GH_PROJECT=	stash-marker-studio-plus
+GH_TAGNAME=	v${DISTVERSION}
+
+DISTFILES+=	stash-marker-studio-npm-deps-${DISTVERSION}.tar.gz:npm
+MASTER_SITES+=	file://${.CURDIR}/:npm
+
+# Пользователь сервиса _markerstudio (uid 1012) заводится на хосте руками, как _p2p
+# у www/photofield: USERS/GROUPS здесь нельзя — фреймворк ищет группу в
+# GIDs официального дерева (testport падает на «Creating groups»).
+WWWDIR=		${PREFIX}/www/${PORTNAME}
+WWWOWN=		_markerstudio
+WWWGRP=		_markerstudio
+PLIST_SUB+=	WWWDIR="${WWWDIR}" WWWOWN="${WWWOWN}" WWWGRP="${WWWGRP}"
+
+USE_RC_SUBR=	${PORTNAME}
+SUB_FILES=	pkg-message
+
+# Next.js standalone: server.js с обрезанным node_modules; статика рядом
+do-build:
+	cd ${WRKSRC} && ${TAR} xf ${DISTDIR}/${DIST_SUBDIR}/stash-marker-studio-npm-deps-${DISTVERSION}.tar.gz
+	cd ${WRKSRC} && ${SETENV} ${MAKE_ENV} NEXT_TELEMETRY_DISABLED=1 node_modules/.bin/next build
+	cd ${WRKSRC} && ${CP} -R .next/static .next/standalone/.next/static
+
+# Дерево приложения при установке принадлежит пользователю сервиса — это задают
+# @owner/@group в plist: staging идёт от nobody в чистом джейле, где такого
+# пользователя нет. Конфигурация — в etc (образец ставится как @sample), в дереве
+# на неё симлинк: приложение читает и пишет app-config.json в своём рабочем
+# каталоге, а server.js делает chdir в каталог, где лежит сам.
+do-install:
+	(cd ${WRKSRC}/.next/standalone && ${COPYTREE_SHARE} . ${STAGEDIR}${WWWDIR})
+	${INSTALL} -d ${STAGEDIR}${PREFIX}/etc/${PORTNAME}
+	${INSTALL_DATA} -m 600 ${WRKSRC}/app-config.sample.json \
+		${STAGEDIR}${PREFIX}/etc/${PORTNAME}/app-config.json.sample
+	${LN} -sf ${PREFIX}/etc/${PORTNAME}/app-config.json ${STAGEDIR}${WWWDIR}/app-config.json
+	@${ECHO_CMD} "@owner ${WWWOWN}" >> ${TMPPLIST}
+	@${ECHO_CMD} "@group ${WWWGRP}" >> ${TMPPLIST}
+	${FIND} ${STAGEDIR}${WWWDIR} -type f -o -type l | ${SED} "s,^${STAGEDIR},," >> ${TMPPLIST}
+	${FIND} ${STAGEDIR}${WWWDIR} -type d | ${SED} "s,^${STAGEDIR},@dir ," | ${SORT} -r >> ${TMPPLIST}
+	@${ECHO_CMD} "@owner root" >> ${TMPPLIST}
+	@${ECHO_CMD} "@group wheel" >> ${TMPPLIST}
+
+.include <bsd.port.mk>

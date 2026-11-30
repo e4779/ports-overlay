@@ -1,0 +1,18 @@
+Stash Marker Studio is installed.
+
+1. Configure it: the sample is copied to
+     %%PREFIX%%/etc/stash-marker-studio/app-config.json
+   Fill in the Stash URL, the API key and the IDs of four tags you create in
+   Stash (names are yours): status confirmed, status rejected, source manual,
+   AI reviewed. The file belongs to _markerstudio; the app rewrites it from its
+   settings page.
+
+2. Enable and start:
+     sysrc stash_marker_studio_enable=YES
+     sysrc stash_marker_studio_svcj=YES stash_marker_studio_svcj_options=net_basic
+     service stash-marker-studio start
+
+3. It listens on 127.0.0.1:3000 only. The app has no login and hands the
+   Stash API key to the browser, so reach it through a tunnel:
+     ssh -N -L 3000:127.0.0.1:3000 hlab
+   then open http://localhost:3000 in the browser.

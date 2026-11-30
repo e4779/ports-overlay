@@ -1,0 +1,49 @@
+#!/bin/sh
+# shellcheck disable=SC1091,SC2034,SC2154  # rc.subr contract: vars consumed/sourced from rc.conf at load time
+# stash-marker-studio — клавиатурный разбор маркеров сцен Stash (Next.js, нативный node).
+# Пользователь _markerstudio, порт 3000, слушает 127.0.0.1: у приложения нет входа,
+# и оно отдаёт браузеру ключ API Stash в ссылках на видео — наружу только через
+# туннель (ssh -N -L 3000:127.0.0.1:3000 hlab, затем http://localhost:3000).
+# Конфигурация: %%PREFIX%%/etc/stash-marker-studio/app-config.json (образец
+# ставится пакетом; приложение перезаписывает файл из страницы настроек).
+# Запуск от _markerstudio через ${name}_run_user (не *_user: под service jail
+# rc.subr гасит процесс с хоста через su -m, не-root не может послать сигнал в
+# клетку — EPERM; примечание 2026-11-30 по navidromed). Привилегии снимает
+# daemon(8). server.js сам делает chdir в каталог, где лежит, — cwd не нужен.
+# PROVIDE: stash_marker_studio
+# REQUIRE: sshd
+# KEYWORD: shutdown
+. /etc/rc.subr
+name="stash_marker_studio"
+rcvar="stash_marker_studio_enable"
+desc="Stash Marker Studio, keyboard reviewer of scene markers (user _markerstudio, svcj)"
+load_rc_config "$name"
+: "${stash_marker_studio_enable:="NO"}"
+: "${stash_marker_studio_run_user:="_markerstudio"}"
+: "${stash_marker_studio_host:="127.0.0.1"}"
+: "${stash_marker_studio_port:="3000"}"
+: "${stash_marker_studio_dir:="%%PREFIX%%/www/stash-marker-studio"}"
+: "${stash_marker_studio_config:="%%PREFIX%%/etc/stash-marker-studio/app-config.json"}"
+required_dirs="${stash_marker_studio_dir}"
+required_files="${stash_marker_studio_config}"
+procname="%%PREFIX%%/bin/node"
+pidfile="/var/run/${name}.pid"
+command=/usr/sbin/daemon
+command_args="-T ${name} -o /var/log/${name}.log -p ${pidfile} \
+	-u ${stash_marker_studio_run_user} /usr/bin/env HOME=/nonexistent \
+	NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 \
+	HOSTNAME=${stash_marker_studio_host} PORT=${stash_marker_studio_port} \
+	${procname} ${stash_marker_studio_dir}/server.js"
+
+stash_marker_studio_start_precmd()
+{
+	# дом-гвард двойного старта (паттерн navidromed): скобка — на последней
+	# букве, чтобы pgrep не находил собственную командную строку
+	if pgrep -f 'node .*www/stash-marker-studio/server\.j[s]' >/dev/null; then
+		echo "${name}: already running (pgrep match)"
+		return 1
+	fi
+}
+start_precmd="stash_marker_studio_start_precmd"
+
+run_rc_command "$1"

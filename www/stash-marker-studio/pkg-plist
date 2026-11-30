@@ -1,0 +1,6 @@
+@owner _markerstudio
+@group _markerstudio
+@sample etc/stash-marker-studio/app-config.json.sample
+@owner root
+@group wheel
+@dir etc/stash-marker-studio
