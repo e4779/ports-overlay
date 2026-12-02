@@ -1,7 +1,6 @@
 PORTNAME=	mg
 PKGNAMESUFFIX=	-troglobit
-PORTVERSION=	4.2
-PORTREVISION=	1
+PORTVERSION=	4.8
 CATEGORIES=	editors
 MASTER_SITES=	https://github.com/troglobit/mg/releases/download/v${PORTVERSION}/
 MAINTAINER=	e4779@4779.ru
