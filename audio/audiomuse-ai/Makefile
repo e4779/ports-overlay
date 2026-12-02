@@ -70,7 +70,7 @@ RUN_DEPENDS=	gunicorn:www/py-gunicorn \
 		${PYTHON_SITELIBDIR}/numba/__init__.py:devel/py-numba \
 		${PYTHON_SITELIBDIR}/soundfile.py:audio/py-SoundFile \
 		${PYTHON_SITELIBDIR}/av/__init__.py:multimedia/py-av \
-		${PYTHON_SITELIBDIR}/numkong/__init__.py:math/py-numkong \
+		${PYTHON_SITELIBDIR}/numkong/__init__.py:devel/py-numkong \
 		${PYTHON_SITELIBDIR}/langdetect/__init__.py:textproc/py-langdetect \
 		${PYTHON_SITELIBDIR}/wn/__init__.py:textproc/py-wn \
 		${PYTHON_SITELIBDIR}/google/genai/__init__.py:misc/py-google-genai
