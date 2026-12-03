@@ -1,6 +1,6 @@
 PORTNAME=	stash-marker-studio
 DISTVERSION=	2.11.1
-PORTREVISION=	1
+PORTREVISION=	2
 CATEGORIES=	www
 
 MAINTAINER=	e4779@4779.ru
@@ -21,8 +21,10 @@ LICENSE_FILE=	${WRKSRC}/LICENSE
 #       @next/swc-wasm-nodejs@$(node -p "require('./node_modules/next/package.json').version")
 #   tar czf stash-marker-studio-npm-deps-${DISTVERSION}.tar.gz -C /tmp/sms-src node_modules
 # и положить в каталог порта, затем `make makesum`.
-BUILD_DEPENDS=	node:www/node
-RUN_DEPENDS=	node:www/node
+# USES=nodejs, а не зависимость от метапорта www/node: poudriere 3.4.8 сворачивает
+# метапорт при сборке (в пакете записан node24), но не в проверке репозитория,
+# и порт пересобирался при каждом запуске (2026-12-03).
+USES=		nodejs:build,run
 
 USE_GITHUB=	yes
 GH_ACCOUNT=	dnke8088
