@@ -21,9 +21,10 @@ LICENSE_FILE=	${WRKSRC}/LICENSE
 #       @next/swc-wasm-nodejs@$(node -p "require('./node_modules/next/package.json').version")
 #   tar czf stash-marker-studio-npm-deps-${DISTVERSION}.tar.gz -C /tmp/sms-src node_modules
 # и положить в каталог порта, затем `make makesum`.
-# USES=nodejs, а не зависимость от метапорта www/node: poudriere 3.4.8 сворачивает
-# метапорт при сборке (в пакете записан node24), но не в проверке репозитория,
-# и порт пересобирался при каждом запуске (2026-12-03).
+# USES=nodejs, а не зависимость `node:www/node` от метапорта: фреймворк портов
+# разрешает голый target через which и записывает в пакет владельца
+# исполняемого файла (node24), а poudriere сверяет эту запись с объявленным
+# origin — и порт пересобирался при каждом запуске (2026-12-03).
 USES=		nodejs:build,run
 
 USE_GITHUB=	yes
