@@ -49,6 +49,9 @@ pkg update && pkg install <name>       # репозиторий hlab имеет 
 - Один порт: `doas poudriere testport -O homelab -o <cat>/<name> -j 151amd64`.
 - Дерево следует ветке из refspec клона (сейчас `2026Q4`); пин по коммиту не
   используется.
+- Сначала `bulk -n`. Если в `Ports to build` кроме наших портов оказалось
+  много чужих, quarterly ещё не опубликовал сборку этого состояния дерева:
+  подожди день-два, иначе будешь собирать из исходников то, что придёт готовым.
 
 Runbook: `topic/pkg-factory/05-pkg-factory.md` в
 [e4779/homelab](https://github.com/e4779/homelab).
