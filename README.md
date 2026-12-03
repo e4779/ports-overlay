@@ -23,7 +23,7 @@ Poudriere-оверлей домашнего сервера hlab (FreeBSD 15.1): 
 ## Свои порта (в дереве нет)
 
 - `audio/audiomuse-ai`, `textproc/ctranslate2`, `textproc/py-ctranslate2`,
-  `textproc/py-lexilang`, `textproc/py-minisbd`, `textproc/py-wn`
+  `devel/py-lexilang`, `textproc/py-minisbd`, `textproc/py-wn`
 - `www/libretranslate`, `textproc/py-argos-translate-lt`,
   `textproc/py-argos-translate-files`
 - `multimedia/stash`, `www/stash-marker-studio`, `www/photofield`
