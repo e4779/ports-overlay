@@ -1,6 +1,6 @@
 PORTNAME=	stash-marker-studio
 DISTVERSION=	2.11.1
-PORTREVISION=	2
+PORTREVISION=	3
 CATEGORIES=	www
 
 MAINTAINER=	e4779@4779.ru
@@ -25,7 +25,9 @@ LICENSE_FILE=	${WRKSRC}/LICENSE
 # разрешает голый target через which и записывает в пакет владельца
 # исполняемого файла (node24), а poudriere сверяет эту запись с объявленным
 # origin — и порт пересобирался при каждом запуске (2026-12-03).
-USES=		nodejs:build,run
+# Major pinned: the tree default (lts) is 24, the host's system node is 26, and
+# the two share /usr/local/bin/node. Drop the pin when lts is 26.
+USES=		nodejs:26,build,run
 
 USE_GITHUB=	yes
 GH_ACCOUNT=	dnke8088
